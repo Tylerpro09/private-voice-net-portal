@@ -1,1 +1,452 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#182c26"><title>Private Voice Net · Apps</title><link rel="stylesheet" href="/styles.css"></head><body><main><nav><span class="brand">PVN<span>·</span></span><a href="https://private-voice-net.onrender.com/health">Estado del servidor</a></nav><section class="hero"><p class="eyebrow">PRIVATE VOICE NET</p><h1>Tu red privada<br>de voz.</h1><p class="lead">Llamadas de audio entre usuarios de la misma red, sin operadores, sin PSTN y sin números públicos.</p><div class="actions"><a class="button primary" href="https://github.com/Tylerpro09/private-voice-net/releases">Descargar Windows</a><a class="button" href="https://github.com/Tylerpro09/private-voice-net/releases">Descargar Android</a></div><p class="note">Las descargas se publicarán desde Releases cuando cada compilación firmada esté lista.</p></section><section class="cards"><article><span class="icon">01</span><h2>Instala</h2><p>Usa el instalador de Windows o el APK de Android.</p></article><article><span class="icon">02</span><h2>Crea tu cuenta</h2><p>Elige un nombre y un país. Recibirás un número interno único.</p></article><article><span class="icon">03</span><h2>Llama en privado</h2><p>Busca a otro usuario y habla mediante WebRTC.</p></article></section><footer><span>Servidor de señalización: Render</span><span>Solo red privada · Sin telefonía pública</span></footer></main></body></html>
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101f1b">
+  <meta name="description" content="Private Voice Net - Llamadas de audio cifradas peer-to-peer mediante WebRTC sin operadores ni números públicos.">
+  <title>Private Voice Net · Red de Voz Privada</title>
+  <style>
+    :root {
+      --bg-deep: #0b1613;
+      --bg-surface: #13241f;
+      --bg-card: rgba(24, 44, 38, 0.55);
+      --border-subtle: rgba(110, 231, 183, 0.14);
+      --border-hover: rgba(110, 231, 183, 0.38);
+      --text-main: #ecfdf5;
+      --text-muted: #94b3a8;
+      --accent: #34d399;
+      --accent-glow: rgba(52, 211, 153, 0.25);
+      --accent-dark: #064e3b;
+      --warning: #fbbf24;
+      --danger: #f87171;
+      --radius-lg: 20px;
+      --radius-md: 12px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-deep);
+      background-image: 
+        radial-gradient(circle at 15% 10%, rgba(52, 211, 153, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(16, 185, 129, 0.08) 0%, transparent 50%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    main {
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Navegación */
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .brand {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      color: var(--text-main);
+      text-decoration: none;
+    }
+
+    .brand span {
+      color: var(--accent);
+      font-size: 1.75rem;
+      line-height: 0;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.45rem 0.9rem;
+      background: rgba(19, 36, 31, 0.85);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: all 0.25s ease;
+    }
+
+    .status-pill:hover {
+      border-color: var(--border-hover);
+      color: var(--text-main);
+      transform: translateY(-1px);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--warning);
+      box-shadow: 0 0 8px var(--warning);
+      transition: background-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .status-dot.online {
+      background-color: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+      animation: pulse 2.2s infinite;
+    }
+
+    .status-dot.offline {
+      background-color: var(--danger);
+      box-shadow: 0 0 8px var(--danger);
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.6); }
+      70% { box-shadow: 0 0 0 7px rgba(52, 211, 153, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+    }
+
+    /* Hero Section */
+    .hero {
+      padding: 4.5rem 0 3.5rem;
+      text-align: center;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      color: var(--accent);
+      background: rgba(52, 211, 153, 0.1);
+      border: 1px solid rgba(52, 211, 153, 0.25);
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      margin-bottom: 1.5rem;
+    }
+
+    h1 {
+      font-size: clamp(2.5rem, 6vw, 4.1rem);
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      margin-bottom: 1.25rem;
+      background: linear-gradient(135deg, #ffffff 35%, #6ee7b7 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .lead {
+      font-size: clamp(1.05rem, 2vw, 1.22rem);
+      color: var(--text-muted);
+      margin-bottom: 2.5rem;
+      max-width: 580px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* Botones de Descarga */
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+      padding: 0.95rem 1.75rem;
+      border-radius: var(--radius-md);
+      font-size: 0.98rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-main);
+      backdrop-filter: blur(10px);
+    }
+
+    .button svg {
+      width: 20px;
+      height: 20px;
+      fill: currentColor;
+    }
+
+    .button:hover {
+      border-color: var(--border-hover);
+      transform: translateY(-2px);
+      background: rgba(30, 56, 48, 0.8);
+    }
+
+    .button.primary {
+      background: var(--accent);
+      color: #052e22;
+      border-color: var(--accent);
+      box-shadow: 0 8px 25px -5px var(--accent-glow);
+    }
+
+    .button.primary:hover {
+      background: #4ade80;
+      border-color: #4ade80;
+      box-shadow: 0 12px 30px -4px rgba(52, 211, 153, 0.4);
+    }
+
+    .note {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      opacity: 0.85;
+    }
+
+    .note a {
+      color: var(--accent);
+      text-decoration: none;
+      border-bottom: 1px dashed rgba(52, 211, 153, 0.4);
+    }
+
+    .note a:hover {
+      border-bottom-style: solid;
+    }
+
+    /* Tarjetas de Pasos */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 1.5rem;
+      margin: 2rem 0 3.5rem;
+    }
+
+    article {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      backdrop-filter: blur(12px);
+      transition: transform 0.25s ease, border-color 0.25s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    article:hover {
+      transform: translateY(-4px);
+      border-color: var(--border-hover);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.25rem;
+    }
+
+    .step-num {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: rgba(52, 211, 153, 0.12);
+      padding: 0.3rem 0.65rem;
+      border-radius: 8px;
+    }
+
+    .card-icon {
+      color: var(--text-muted);
+      width: 22px;
+      height: 22px;
+    }
+
+    article h2 {
+      font-size: 1.22rem;
+      font-weight: 700;
+      margin-bottom: 0.6rem;
+      color: var(--text-main);
+    }
+
+    article p {
+      font-size: 0.94rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    /* Footer */
+    footer {
+      padding-top: 1.75rem;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .tech-badges {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+    }
+
+    .badge {
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+    }
+
+    @media (max-width: 640px) {
+      .hero { padding: 3rem 0 2.5rem; }
+      .actions { flex-direction: column; width: 100%; }
+      .button { width: 100%; }
+      footer { flex-direction: column; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <nav>
+      <a href="#" class="brand">PVN<span>·</span></a>
+      <a id="health-link" class="status-pill" href="https://private-voice-net.onrender.com/health" target="_blank" rel="noopener noreferrer" title="Verificar endpoint /health en Render">
+        <span id="status-dot" class="status-dot"></span>
+        <span id="status-text">Comprobando servidor...</span>
+      </a>
+    </nav>
+
+    <section class="hero">
+      <span class="eyebrow">PRIVATE VOICE NET · P2P AUDIO</span>
+      <h1>Tu red privada<br>de voz.</h1>
+      <p class="lead">
+        Llamadas de audio directas entre usuarios de tu misma red. Sin operadores telefónicos, sin pasarelas PSTN y sin exponer números públicos.
+      </p>
+
+      <div class="actions">
+        <a id="btn-win" class="button primary" href="https://github.com/Tylerpro09/private-voice-net/releases" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.9-1.801"/></svg>
+          <span>Descargar para Windows</span>
+        </a>
+        <a id="btn-android" class="button" href="https://github.com/Tylerpro09/private-voice-net/releases" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.523 15.3414c-.5511 0-.9993-.4486-.9993-.9997s.4482-.9993.9993-.9993c.5511 0 .9993.4482.9993.9993.0001.5511-.4482.9997-.9993.9997m-11.046 0c-.5511 0-.9993-.4486-.9993-.9997s.4482-.9993.9993-.9993c.5511 0 .9993.4482.9993.9993 0 .5511-.4482.9997-.9993.9997m11.4045-6.02l1.9973-3.4592a.416.416 0 00-.1521-.5676.416.416 0 00-.5676.1521l-2.0223 3.503C15.5902 8.2439 13.8533 7.8508 12 7.8508s-3.5902.3931-5.1367 1.0989L4.841 5.4467a.4161.4161 0 00-.5677-.1521.4157.4157 0 00-.1521.5676l1.9973 3.4592C2.6889 11.1867.3432 14.6589 0 18.761h24c-.3435-4.1021-2.6892-7.5743-6.1185-9.4396"/></svg>
+          <span>Descargar APK Android</span>
+        </a>
+      </div>
+
+      <p class="note">
+        Compilaciones firmadas disponibles en <a href="https://github.com/Tylerpro09/private-voice-net/releases" target="_blank" rel="noopener noreferrer">GitHub Releases</a>.
+      </p>
+    </section>
+
+    <section class="cards">
+      <article>
+        <div class="card-header">
+          <span class="step-num">01</span>
+          <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </div>
+        <h2>Instala el cliente</h2>
+        <p>Descarga el ejecutable para escritorio en Windows o instala el paquete APK directamente en tu dispositivo Android.</p>
+      </article>
+
+      <article>
+        <div class="card-header">
+          <span class="step-num">02</span>
+          <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <h2>Crea tu identidad</h2>
+        <p>Elige tu alias y región. El sistema te asignará al instante una extensión interna única dentro de la red privada.</p>
+      </article>
+
+      <article>
+        <div class="card-header">
+          <span class="step-num">03</span>
+          <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        </div>
+        <h2>Llama en privado</h2>
+        <p>Marca la extensión de otro usuario y establece una conexión de audio cifrada de baja latencia mediante WebRTC.</p>
+      </article>
+    </section>
+
+    <footer>
+      <span>Solo red privada · Sin telefonía pública ni intermediarios</span>
+      <div class="tech-badges">
+        <span class="badge">WebRTC P2P</span>
+        <span class="badge">Señalización: Render</span>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    // 1. Destacar automáticamente el botón de descarga según el SO del visitante
+    (function detectOS() {
+      const ua = navigator.userAgent || '';
+      const btnWin = document.getElementById('btn-win');
+      const btnAndroid = document.getElementById('btn-android');
+
+      if (/Android/i.test(ua)) {
+        btnWin.classList.remove('primary');
+        btnAndroid.classList.add('primary');
+      }
+    })();
+
+    // 2. Comprobar estado del servidor de señalización en Render (y despertarlo si está en cold start)
+    (async function checkServerHealth() {
+      const dot = document.getElementById('status-dot');
+      const text = document.getElementById('status-text');
+      const healthUrl = 'https://private-voice-net.onrender.com/health';
+
+      try {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 8000);
+        const start = performance.now();
+
+        const res = await fetch(healthUrl, { signal: controller.signal, cache: 'no-store' });
+        clearTimeout(timeout);
+
+        if (res.ok) {
+          const ms = Math.round(performance.now() - start);
+          dot.classList.add('online');
+          text.textContent = `Servidor activo (${ms} ms)`;
+        } else {
+          dot.classList.add('offline');
+          text.textContent = `Servidor responde (${res.status})`;
+        }
+      } catch (err) {
+        // Si tarda por el cold start de Render o CORS bloquea lectura, muestra estado informativo
+        dot.classList.remove('online');
+        text.textContent = 'Despertando nodo Render...';
+      }
+    })();
+  </script>
+</body>
+</html>
